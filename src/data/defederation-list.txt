@@ -25,3 +25,4 @@ lepou****monde.com | Silenced | Majority of users are bots with tons of bot spam
 www.g****ly.ch | Blocked | Does not align with our server guidelines.
 un****ear.social | Blocked | Does not align with our server guidelines.
 xsca**.z**an.cc | Blocked | Bot Spam
+4b**.com | Silenced & NSFW | Some content does not align with our server guidelines. But it is not the whole instance culture.
