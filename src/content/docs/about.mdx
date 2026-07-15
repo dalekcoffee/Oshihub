@@ -5,6 +5,7 @@ template: doc
 ---
 
 import Frame from '../../components/Frame.astro';
+import FediAvatar from '../../components/FediAvatar.astro';
 import Card from '../../components/Card.astro';
 import Steps from '../../components/Steps.astro';
 import Step from '../../components/Step.astro';
@@ -32,16 +33,11 @@ OshiNetwork is NOT a business, and not for profit. **The goal is to cater to and
 
 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '40px' }}>
   <div style={{ marginBottom: '30px', textAlign: 'center' }}>
-    <img
-      src={import.meta.env.BASE_URL + 'images/Dalek.jpg'}
-      style={{
-        width: '400px',
-        height: '400px',
-        borderRadius: '15px',
-        border: '3px solid var(--primary)',
-        objectFit: 'cover',
-        marginBottom: 0
-      }}
+    <FediAvatar
+      instance="https://oshi.social"
+      acct="dalekcoffee"
+      fallback={import.meta.env.BASE_URL + 'images/Dalek.jpg'}
+      alt="Dalek"
     />
   </div>
   <div style={{ maxWidth: '400px', width: '100%' }}>

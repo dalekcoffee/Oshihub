@@ -1,0 +1,59 @@
+---
+// Renders an avatar image that stays in sync with a fediverse (Mastodon-API)
+// profile. The static `fallback` image is shown immediately so the page is
+// never broken; on load we look up the account and swap in its current avatar.
+// If the lookup fails (network error, CORS, secure-mode 403, etc.) the static
+// image simply remains.
+interface Props {
+  /** Mastodon-API instance origin, e.g. "https://oshi.social" */
+  instance: string;
+  /** Account to look up, e.g. "dalekcoffee" */
+  acct: string;
+  /** Static image URL used as the initial value and fallback */
+  fallback: string;
+  /** Optional alt text */
+  alt?: string;
+}
+const { instance, acct, fallback, alt = 'Dalek' } = Astro.props;
+const lookup = `${instance.replace(/\/$/, '')}/api/v1/accounts/lookup?acct=${encodeURIComponent(acct)}`;
+---
+<img
+  class="fedi-avatar"
+  src={fallback}
+  data-lookup={lookup}
+  data-fallback={fallback}
+  alt={alt}
+  loading="lazy"
+  style="width:400px;height:400px;border-radius:15px;border:3px solid var(--primary);object-fit:cover;margin-bottom:0;max-width:100%;"
+/>
+
+<script>
+  // Progressive enhancement: fetch the live fediverse avatar and swap it in.
+  // Any failure leaves the static fallback in place.
+  document.querySelectorAll('img.fedi-avatar').forEach((el) => {
+    const img = el as HTMLImageElement;
+    const lookup = img.dataset.lookup;
+    const fallback = img.dataset.fallback;
+    if (!lookup) return;
+
+    fetch(lookup, { headers: { Accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((data) => {
+        const avatar = data && (data.avatar || data.avatar_static);
+        if (!avatar) return;
+        // Only swap once the new image has actually loaded, so a broken
+        // remote URL never replaces the working fallback.
+        const probe = new Image();
+        probe.onload = () => {
+          img.src = avatar;
+        };
+        probe.onerror = () => {
+          if (fallback) img.src = fallback;
+        };
+        probe.src = avatar;
+      })
+      .catch(() => {
+        // Keep the static fallback; nothing to do.
+      });
+  });
+</script>
